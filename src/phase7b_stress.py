@@ -34,8 +34,19 @@ for shock in (-0.10, -0.20, -0.30, -0.40, 0.20):
         }
     )
 
-print(pd.DataFrame(rows).to_string(index=False))
+stress = pd.DataFrame(rows)
+print(stress.to_string(index=False))
+stress.to_csv("data/processed/uber_credit_equity_stress.csv", index=False)
 
 jump = REC * 100 - v0 + DELTA * S0 / 10
 print(f"\njump-to-default, delta-hedged: {jump:.1f} pts of par (unhedged {REC * 100 - v0:.1f})")
+pd.DataFrame(
+    [{
+        "spot": S0,
+        "value_before_default": v0,
+        "recovery_pct": REC * 100,
+        "unhedged_jump": REC * 100 - v0,
+        "delta_hedged_jump": jump,
+    }]
+).to_csv("data/processed/uber_default_jump.csv", index=False)
 print("Assumptions: BBB index spread proxy, beta is uncalibrated, and sub-0.3-point differences are tree noise.")

@@ -156,6 +156,8 @@ if __name__ == "__main__":
                 "iv_baseline": sigma,
                 "tree_no_call": round(no_call, 1),
                 "tree_full": round(full, 1),
+                "disclosed": round(target, 1),
+                "gap": round(full - target, 1),
                 "feature_cost": round(no_call - full, 2),
                 "iv_with_features": round(features_vol, 3),
             }

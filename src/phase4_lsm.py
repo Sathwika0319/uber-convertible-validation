@@ -95,5 +95,32 @@ if __name__ == "__main__":
             )
         )
     print(pd.DataFrame(rows).to_string(index=False))
+    pd.DataFrame(rows).to_csv("data/processed/uber_lsm_results.csv", index=False)
     print()
     print(pd.DataFrame(cost).to_string(index=False))
+    pd.DataFrame(cost).to_csv("data/processed/uber_lsm_call_cost.csv", index=False)
+
+    convergence = []
+    for steps in (75, 150, 300):
+        tree_value = tf(last, 0.428, spr, N=steps, call=True, restricted=True)
+        lsm_value, lsm_se = lsm(
+            last,
+            0.428,
+            spr,
+            N=steps,
+            call=True,
+            restricted=True,
+        )
+        convergence.append(
+            dict(
+                N=steps,
+                tree=round(tree_value, 3),
+                lsm=round(lsm_value, 3),
+                se=round(lsm_se, 3),
+                diff=round(lsm_value - tree_value, 3),
+            )
+        )
+    convergence = pd.DataFrame(convergence)
+    print("\nconvergence (42.8% vol, call restricted):")
+    print(convergence.to_string(index=False))
+    convergence.to_csv("data/processed/uber_lsm_convergence.csv", index=False)
