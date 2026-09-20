@@ -1,0 +1,70 @@
+issuer: Uber Technologies
+ticker: UBER
+cusip: null # Indenture Exhibit A-1 contains placeholders only; verify via TRACE/FINRA.
+issue_date: 2023-11-24 # 8-K and offering materials.
+maturity: 2028-12-01 # Offering release and indenture definition.
+par: 1000
+issue_size_usd: 1500000000 # Initial priced offering.
+initial_purchasers_option_usd: 225000000 # Indenture recital: total initially authorized up to $1.725 billion.
+coupon: 0.00875
+coupon_frequency: 2 # Latest 10-Q: interest payable semi-annually in arrears.
+day_count: 30/360 # Indenture Section 2.03(a): 360-day year of twelve 30-day months.
+interest_payment_dates: June 1 and December 1, beginning June 1, 2024 # Section 1.01 definition.
+conversion_rate: 13.7848
+conversion_price: 72.54
+settlement: net_share # Cash up to par; excess cash, shares, or combination at issuer election.
+seniority: senior_unsecured
+issuer_call:
+  section: 16.01
+  first_date: 2026-12-05
+  price: 100% of principal plus accrued and unpaid interest to but excluding redemption date
+  trigger_percent_of_conversion_price: 130
+  trigger: >-
+    Common stock last reported sale price at least 130% of the then-current
+    conversion price for at least 20 trading days in a period of 30 consecutive
+    trading days ending on the trading day immediately before the redemption notice.
+  notice_period: 25-60 scheduled trading days before redemption (Section 16.02(a))
+  partial_redemption: true # Sections 16.01-16.02; selection rules are in Section 16.02(c).
+holder_put:
+  trigger: fundamental_change
+  price: 100% of principal plus accrued and unpaid interest to but excluding the repurchase date
+  notice_window: 20-35 business days after the Fundamental Change Company Notice (Section 15.02(a))
+make_whole_table:
+  section: 14.03
+  stock_prices: [54.75, 60.00, 65.00, 72.54, 80.00, 94.31, 100.00, 125.00, 150.00, 175.00, 200.00, 250.00, 300.00]
+  additional_shares_per_1000:
+    2023-11-24: [4.4800, 3.7695, 3.1648, 2.4642, 1.9504, 1.2824, 1.0948, 0.5683, 0.3057, 0.1648, 0.0858, 0.0157, 0.0000]
+    2024-12-01: [4.4800, 3.7695, 3.1648, 2.4600, 1.9166, 1.2225, 1.0311, 0.5078, 0.2588, 0.1313, 0.0633, 0.0079, 0.0000]
+    2025-12-01: [4.4800, 3.7695, 3.1242, 2.3347, 1.7728, 1.0750, 0.8886, 0.4000, 0.1853, 0.0837, 0.0340, 0.0008, 0.0000]
+    2026-12-01: [4.4800, 3.6528, 2.9060, 2.0770, 1.5055, 0.8326, 0.6632, 0.2534, 0.0981, 0.0347, 0.0085, 0.0000, 0.0000]
+    2027-12-01: [4.4800, 3.3322, 2.4971, 1.6108, 1.0451, 0.4634, 0.3384, 0.0888, 0.0219, 0.0026, 0.0000, 0.0000, 0.0000]
+    2028-12-01: [4.4800, 2.8818, 1.5998, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+contingent_conversion:
+  section: 14.01(b)
+  unrestricted_from: 2028-09-01
+  unrestricted_until: second scheduled trading day before maturity
+  holder_conversion_trigger_percent: 130
+  holder_conversion_trigger: >-
+    Last reported stock price at least 130% of conversion price for 20 of 30
+    trading days in the preceding calendar quarter.
+  conditions_before_unrestricted_date:
+    - Trading price below 98% of last reported stock price times conversion rate during a ten-trading-day measurement period, with holder request.
+    - Specified distributions or corporate events under Section 14.01(b)(ii)-(iii).
+    - Stock price at least 130% of conversion price for 20 of 30 trading days in the preceding calendar quarter, beginning after the quarter ending 2024-03-31.
+    - Called notes may be converted before the scheduled trading day immediately preceding the redemption date.
+dividend_adjustment: null
+capped_call: null # Offering materials confirm capped-call transactions; terms not extracted.
+outstanding: true # Uber's 2026-06-30 10-Q says the 2028 Convertible Notes remain long-term debt.
+spot_check:
+  as_of: 2026-09-18 # Last market close; September 20, 2026 is a Sunday.
+  spot: 70.50
+  parity_percent_of_par: 97.2
+source_documents:
+  - data/raw/UBER/0001552781-23-000469
+  - SEC 10-Q accession 0001543151-26-000032, filed 2026-08-05
+  - logs/verify_terms.txt
+  - logs/check_outstanding.txt
+  - logs/indenture_extract.txt
+  - logs/makewhole_table.txt
+  - logs/conversion_conditions.txt
+  - data/processed/uber_2028_fair_value.csv
