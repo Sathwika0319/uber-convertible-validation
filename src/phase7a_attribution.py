@@ -5,7 +5,6 @@ from phase2_baseline import CPN, PAR, PRINCIPAL, FAIR_VALUES, zero
 from phase3_tf_tree import MAT, fr, px, tf
 
 SIG = 0.428
-VEGA = 0.25
 
 
 def state(d):
@@ -45,7 +44,7 @@ for a, b in zip(dates[:-1], dates[1:]):
     v_time = V(s1["d"], s0["S"], s0["spr"], old_rates)
     v_stk = V(s1["d"], s1["S"], s0["spr"], old_rates)
     v_spr = V(s1["d"], s1["S"], s1["spr"], old_rates)
-    v_all = V(s1["d"], s1["S"], s1["spr"]) 
+    v_all = V(s1["d"], s1["S"], s1["spr"])
     cp = coupons(s0["d"], s1["d"])
     total = v_all - v0 + cp
 
@@ -67,7 +66,6 @@ for a, b in zip(dates[:-1], dates[1:]):
             "model_total": round(total, 2),
             "disclosed": round(disc, 1) if pd.notna(disc) else np.nan,
             "unexplained": round(disc - total, 1) if pd.notna(disc) else np.nan,
-            "vol_pts_equiv": round((disc - total) / VEGA, 1) if pd.notna(disc) else np.nan,
         }
     )
 
@@ -77,10 +75,13 @@ print(out.to_string(index=False))
 ok = out.dropna(subset=["disclosed"])
 if len(ok):
     corr = round(ok["model_total"].corr(ok["disclosed"]), 2)
+    stock_corr = round(ok["dS"].corr(ok["disclosed"]), 2)
     print(
         "\ncorr(model_total, disclosed):",
         corr,
         f"(n={len(ok)}, disclosure rounding = +/-5.8 pts on a change)",
     )
+    print("corr(dS, disclosed):", stock_corr, "(stock-only benchmark)")
+    print("Volatility is held at 42.8% on every date; any vol move is in unexplained.")
 
 out.to_csv("data/processed/uber_pnl_attribution.csv", index=False)
