@@ -1,0 +1,3 @@
+
+S=70.50  T=2.24y  r=4.690%  IV interpolated at K=72.54: 42.8%
+forward-test model range (dirty % of par): 112.3 (call at trigger) to 117.4 (no call)
