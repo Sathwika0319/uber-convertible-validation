@@ -1,0 +1,29 @@
+name: log-option-chain
+
+on:
+  schedule:
+    - cron: "15 19 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yfinance pandas pyarrow
+      - run: |
+          mkdir -p data/raw data/option_log
+          python src/log_option_chain.py UBER
+          mv data/raw/options/UBER_options_*.parquet data/option_log/
+      - run: |
+          git config user.name "option-logger"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/option_log
+          git commit -m "option chain $(date -u +%F)" || echo "nothing to commit"
+          git push

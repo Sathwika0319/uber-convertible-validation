@@ -12,15 +12,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from phase2_baseline import K, fr, px, zero
 from phase3_tf_tree import tf
 
+asof = pd.Timestamp(sys.argv[1] if len(sys.argv) > 1 else "2026-09-18")
 option_files = sorted(Path("data/raw/options").glob("UBER_options_*.parquet"))
-if not option_files:
+snap = sys.argv[2] if len(sys.argv) > 2 else str(option_files[-1])
+if not option_files and len(sys.argv) <= 2:
     raise FileNotFoundError("No UBER option snapshot found under data/raw/options/")
 
-d = pd.read_parquet(option_files[-1])
-asof = pd.Timestamp("2026-09-18")
+d = pd.read_parquet(snap)
 EXP = "2028-12-15"
 T = (pd.Timestamp(EXP) - asof).days / 365
-row = fr.ffill().iloc[-1]
+row = fr.ffill().loc[:asof].iloc[-1]
 r = zero(row, T)
 S = float(px.loc[asof])
 
