@@ -87,8 +87,27 @@ out.to_csv("data/processed/uber_hedge_sim.csv", index=False)
 
 _, hed, matched_spots = simulate(SIG_M, 1, return_spots=True)
 mean, std = hed.mean(), hed.std()
+
+
+def build_surface(call):
+    values = np.array(
+        [[10 * tf(d, SIG_M, SPR, N=300, call=call, restricted=True, S0=s) for s in grid] for d in dates]
+    )
+    deltas = np.empty_like(values)
+    for k in range(len(dates)):
+        p = Polynomial.fit(lg, values[k], 10)
+        values[k] = p(lg)
+        deltas[k] = p.deriv(1)(lg) / grid
+    return values, deltas
+
+
+V_no_call, D_no_call = build_surface(call=False)
+_, hed_no_call = simulate(SIG_M, 1, value_surface=V_no_call, delta_surface=D_no_call)
+hist_min = min(hed.min(), hed_no_call.min())
+hist_max = max(hed.max(), hed_no_call.max())
+hist_bins = np.linspace(hist_min, hist_max, 61)
 plt.figure(figsize=(7, 4.5))
-plt.hist(hed, bins=60, color="#176b87", alpha=0.85, edgecolor="white")
+plt.hist(hed, bins=hist_bins, color="#176b87", alpha=0.85, edgecolor="white")
 plt.xlabel("hedged P&L over 40 days (% of par)")
 plt.ylabel("Number of paths")
 plt.title("Daily delta hedge, with call, 40 days")
@@ -107,20 +126,6 @@ plt.tight_layout()
 plt.savefig("reports/hedge_pnl_hist.png", dpi=150)
 
 
-def build_surface(call):
-    values = np.array(
-        [[10 * tf(d, SIG_M, SPR, N=300, call=call, restricted=True, S0=s) for s in grid] for d in dates]
-    )
-    deltas = np.empty_like(values)
-    for k in range(len(dates)):
-        p = Polynomial.fit(lg, values[k], 10)
-        values[k] = p(lg)
-        deltas[k] = p.deriv(1)(lg) / grid
-    return values, deltas
-
-
-V_no_call, D_no_call = build_surface(call=False)
-_, hed_no_call = simulate(SIG_M, 1, value_surface=V_no_call, delta_surface=D_no_call)
 print(
     "matched-vol histogram p05:"
     f" with_call={np.percentile(hed, 5):.3f},"
@@ -134,7 +139,7 @@ print(
     f" worst_5pct={path_band[tail].mean():.2%}"
 )
 plt.figure(figsize=(7, 4.5))
-plt.hist(hed_no_call, bins=60, color="#6c757d", alpha=0.85, edgecolor="white")
+plt.hist(hed_no_call, bins=hist_bins, color="#6c757d", alpha=0.85, edgecolor="white")
 plt.xlabel("hedged P&L over 40 days (% of par)")
 plt.ylabel("Number of paths")
 plt.title("Daily delta hedge, no call, 40 days")

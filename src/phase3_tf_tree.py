@@ -33,6 +33,7 @@ def tf_price(
     trig_mult=1.30,
     r_shift=0.0,
     S0=None,
+    recovery=None,
 ):
     asof = pd.Timestamp(asof)
     S0 = float(px.loc[:asof].iloc[-1]) if S0 is None else S0
@@ -44,7 +45,19 @@ def tf_price(
     down = 1 / up
     probability = (np.exp(rate * time_step) - down) / (up - down)
     discount_equity = np.exp(-rate * time_step)
-    discount_cash = np.exp(-(rate + spread) * time_step)
+    if recovery is None:
+        discount_cash = np.exp(-(rate + spread) * time_step)
+        survival_probability = None
+        default_probability = None
+    else:
+        if not 0.0 <= recovery < 1.0:
+            raise ValueError("recovery must be between 0 (inclusive) and 1 (exclusive)")
+        if spread < 0.0:
+            raise ValueError("spread must be non-negative when recovery is specified")
+        hazard_rate = spread / (1.0 - recovery)
+        survival_probability = np.exp(-hazard_rate * time_step)
+        default_probability = 1.0 - survival_probability
+        discount_cash = np.exp(-rate * time_step)
     coupon_steps = {
         int(round((coupon_date - asof).days / 365 / time_step)): PAR * CPN / 2
         for coupon_date in coupon_dates(asof)
@@ -56,12 +69,20 @@ def tf_price(
 
     for step in range(N - 1, -1, -1):
         stock = S0 * up ** (step - 2 * np.arange(step + 1))
-        cash_continuation = discount_cash * (
-            probability * cash[:-1] + (1 - probability) * cash[1:]
-        ) + coupon_steps.get(step, 0.0)
+        expected_cash = probability * cash[:-1] + (1 - probability) * cash[1:]
+        if survival_probability is None:
+            cash_continuation = discount_cash * expected_cash
+        else:
+            cash_continuation = discount_cash * (
+                survival_probability * expected_cash
+                + default_probability * recovery * PAR
+            )
+        cash_continuation += coupon_steps.get(step, 0.0)
         equity_continuation = discount_equity * (
             probability * equity[:-1] + (1 - probability) * equity[1:]
         )
+        if survival_probability is not None:
+            equity_continuation *= survival_probability
         date = asof + pd.Timedelta(days=step * time_step * 365)
         conversion_value = CR * stock
 

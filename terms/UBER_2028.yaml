@@ -55,6 +55,13 @@ contingent_conversion:
 dividend_adjustment: null
 capped_call: null # Offering materials confirm capped-call transactions; terms not extracted.
 outstanding: true # Uber's 2026-06-30 10-Q says the 2028 Convertible Notes remain long-term debt.
+credit_rating:
+  agency: Fitch Ratings
+  as_of: 2025-06-06
+  issuer_default_rating: BBB+
+  senior_and_convertible_notes: BBB+
+  outlook: positive
+  source: https://www.fitchratings.com/research/corporate-finance/fitch-upgrades-uber-idr-to-bbb-rates-cp-f1-outlook-positive-06-06-2025
 spot_check:
   as_of: 2026-09-18 # Last market close; September 20, 2026 is a Sunday.
   spot: 70.50
